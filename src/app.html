@@ -471,6 +471,45 @@ function speak(text,opt){
 }
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
 const inApp=/MicroMessenger|KAKAOTALK|QQ\/|Weibo|DingTalk|Line\//i.test(navigator.userAgent);
+// ---------- 앱 안 브라우저(위챗·카톡 등) → 바깥 브라우저로 열기 ----------
+(function(){
+  if(!inApp)return;
+  const ua=navigator.userAgent, url=location.href.split('#')[0];
+  // 카카오톡: 바깥 브라우저로 바로 넘김
+  if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return}
+  // 라인: 공식 파라미터로 바깥 브라우저 열기
+  if(/Line\//i.test(ua)&&!/openExternalBrowser=1/.test(url)){location.href=url+(url.indexOf('?')<0?'?':'&')+'openExternalBrowser=1';return}
+  // 위챗·QQ·웨이보·딩톡: 자동으로 못 나가므로 안내 화면
+  try{if(sessionStorage.getItem('dtuk_inapp_skip'))return}catch(e){}
+  const ios=/iPhone|iPad|iPod/i.test(ua);
+  const st=document.createElement('style');
+  st.textContent=`#inapp{position:fixed;inset:0;z-index:9999;background:#0E1A17;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 24px;text-align:center;font-family:var(--f-zh),var(--f-ko)}
+#inapp .arr{align-self:flex-end;font-size:46px;line-height:1;margin-right:2px;animation:inappB 1s ease-in-out infinite alternate}
+@keyframes inappB{to{transform:translate(4px,-6px)}}
+#inapp h2{margin:10px 0 6px;font-size:22px;line-height:1.35}
+#inapp p{margin:4px 0;font-size:16px;line-height:1.55;opacity:.92}
+#inapp .dots{display:inline-block;background:#fff;color:#111;border-radius:6px;padding:0 7px;font-weight:900;letter-spacing:1px}
+#inapp .ko{font-family:var(--f-ko);font-size:15px;opacity:.8;margin-top:14px}
+#inapp .btns{margin-top:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+#inapp button{border-radius:14px;padding:14px;font-size:16px;font-weight:700}
+#inapp .cp{background:#fff;color:#111}
+#inapp .go{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}`;
+  document.head.appendChild(st);
+  const d=document.createElement('div');d.id='inapp';d.setAttribute('role','dialog');
+  d.innerHTML=`<div class="arr">↗</div>
+  <h2>请在浏览器中打开</h2>
+  <p>在这里打开可能<b>没有声音</b>。</p>
+  <p>点右上角 <span class="dots">···</span>，选择<br><b>${ios?'在 Safari 中打开':'在浏览器打开'}</b></p>
+  <p class="ko">여기(앱 안)에서는 <b>소리가 안 날 수 있어요.</b><br>오른쪽 위 <span class="dots">···</span> → <b>${ios?'Safari로 열기':'브라우저로 열기'}</b>를 눌러 주세요.</p>
+  <div class="btns"><button class="cp" id="inappCp">复制链接 · 링크 복사</button><button class="go" id="inappGo">直接继续 · 그냥 계속하기</button></div>`;
+  document.body.appendChild(d);
+  document.getElementById('inappGo').onclick=()=>{try{sessionStorage.setItem('dtuk_inapp_skip','1')}catch(e){}d.remove()};
+  document.getElementById('inappCp').onclick=function(){
+    const b=this,ok=()=>{b.textContent='已复制 ✓ 복사됨 — 粘贴到浏览器 · 브라우저에 붙여넣기'};
+    const fb=()=>{const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:-100px;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,url.length);let r=false;try{r=document.execCommand('copy')}catch(e){}t.remove();r?ok():prompt('',url)};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(ok,fb);else fb();
+  };
+})();
 // ---------- router ----------
 let cleanup=null;
 function go(fn,...args){if(cleanup){cleanup();cleanup=null}stopSpeak();$app.classList.remove('wide');reRender=null;fn(...args)}
