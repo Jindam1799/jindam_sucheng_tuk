@@ -218,6 +218,7 @@ select{font:inherit;font-size:17px;font-weight:800;padding:10px 12px;border-radi
 .maker span{white-space:nowrap}
 .intro{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .iseal{width:96px;height:96px;border:5px solid var(--seal);border-radius:50%;display:grid;place-items:center;color:var(--seal);font-weight:900;font-size:34px;transform:rotate(-10deg)}
+.dgi{width:38px;height:44px;flex:none;margin:-6px 0}.dgi.big{width:104px;height:118px;margin:-4px 0 -6px}@media(max-height:960px){.dgi.big{width:66px;height:76px;margin:-10px 0 -8px}}@media(max-height:800px){.dgi.big{display:none}}
 .ibook{margin:0;font-size:15px;font-weight:800;color:var(--muted)}
 .ilead{margin:0;font-size:19px;line-height:1.5;font-weight:600}
 .ilead b{font-weight:900}
@@ -667,7 +668,10 @@ let cleanup=null;
 function go(fn,...args){if(cleanup){cleanup();cleanup=null}stopSpeak();$app.classList.remove('wide');reRender=null;fn(...args)}
 function topbar(back){
   return `<div class="bar">${back?'<button class="back" id="bk" aria-label="뒤로">←</button>':''}
-  <div class="logo">덩어리 <b>툭!</b><small>速成·入门下</small></div>
+  <!-- 덩이 시작 (오락실 저장소 tools/deongi/build.js 로 만듦) -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="deongi" viewBox="36 90 108 124"><path d="M58 158L42 140M122 158L138 140M76 192L68 206M104 192L113 205" stroke="#2A2740" stroke-linecap="round" fill="none" stroke-width="12"/><path d="M58 158L42 140M122 158L138 140M76 192L68 206M104 192L113 205" stroke="#2A2740" stroke-linecap="round" fill="none" style="stroke:#CF9560" stroke-width="7"/><ellipse cx="65" cy="208" rx="8" ry="5" fill="#CF9560" stroke="#2A2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="116" cy="207" rx="8" ry="5" fill="#CF9560" stroke="#2A2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 104C71 112 54 134 54 158C54 183 70 196 90 196C110 196 126 183 126 158C126 134 109 112 90 104Z" fill="#E9B982" stroke="#2A2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 128Q124 146 121 164Q117 188 92 193Q108 176 112 156Q115 142 112 128Z" fill="#CF9560" opacity=".45"/><path d="M80 116C67 126 60 142 61 157Q66 134 86 119Z" fill="#FFDFB4"/><path d="M72 151q6-9 12 0M96 151q6-9 12 0" fill="none" stroke="#2A2740" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="67" cy="169" rx="5.5" ry="3.6" fill="#FF9A9A" opacity=".9"/><ellipse cx="113" cy="169" rx="5.500" ry="3.600" fill="#FF9A9A" opacity=".9"/><path d="M81 166q9 3 18 0q-1 15-9 15t-9-15" fill="#C8505A" stroke="#2A2740" stroke-width="2" stroke-linejoin="round"/><path d="M85.500 176q4.500-4.500 9 0q-2 4-4.500 4t-4.500-4" fill="#FFB0B0"/><g transform="translate(13.5 25.5) scale(.85)"><path d="M90 156C84 152 75 152 68 156C63.5 159 59 159 56.6 154C54.3 160 59 166 68 165C76 164 84 162 90 161ZM90 156C96 152 105 152 112 156C116.5 159 121 159 123.4 154C125.7 160 121 166 112 165C104 164 96 162 90 161Z" fill="#5C3A2C" stroke="#5C3A2C" stroke-width="2" stroke-linejoin="round"/></g><path d="M118 132L136 124L133 135L140 142L121 140Z" fill="#E0524E" stroke="#2A2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 133Q90 124 121 133V142Q90 133 59 142Z" fill="#E0524E" stroke="#2A2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="133.500" r="5" fill="#FFF8E8" stroke="#2A2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+        <!-- 덩이 끝 -->
+  <svg class="dgi" aria-hidden="true"><use href="#deongi"/></svg><div class="logo">덩어리 <b>툭!</b><small>速成·入门下</small></div>
   <div class="stats"><button class="pill snd vbtn" data-voc="1" aria-label="단어장">📖</button><button class="pill snd" id="snd" aria-label="소리 켜기/끄기">${S.sound?'🔊':'🔇'}</button>${reRender?`<button class="pill lang" id="lng">${U().langBtn}</button>`:''}</div></div>`;
 }
 function bindBack(fn){const b=document.getElementById('bk');if(b)b.onclick=()=>go(fn)}
@@ -1021,6 +1025,7 @@ function openModal(view){
     let body,foot;
     if(view==='intro'){
       body=`<div class="intro" lang="${LANG==='zh'?'zh-CN':'ko'}">
+        <svg class="dgi big" aria-hidden="true"><use href="#deongi"/></svg>
         <p class="ibook zh">${t.book}</p>
         <p class="ilead">${t.lead}</p>
         <p class="itag">${t.tag}</p>
